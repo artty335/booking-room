@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/reminders",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/booking/api/cron/reminders",
+      "schedule": "0 0 * * *"
     }
   ]
 }

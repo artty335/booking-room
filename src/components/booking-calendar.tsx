@@ -26,6 +26,7 @@ import {
   MIN_LEAD_TIME_MINUTES,
 } from "@/lib/booking-rules";
 import { fromBangkokWall, toBangkokWall } from "@/lib/bangkok-wall";
+import { withBase } from "@/lib/base-path";
 
 type ApiBooking = {
   id: string;
@@ -140,8 +141,11 @@ export function BookingCalendar({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/bookings");
-      if (!res.ok) throw new Error("โหลดข้อมูลไม่สำเร็จ");
+      const res = await fetch(withBase("/api/bookings"));
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? "โหลดข้อมูลไม่สำเร็จ");
+      }
       setBookings(await res.json());
     } catch (err) {
       setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
@@ -302,7 +306,7 @@ export function BookingCalendar({
     }
 
     setCreate((c) => ({ ...c, submitting: true, error: null }));
-    const res = await fetch("/api/bookings", {
+    const res = await fetch(withBase("/api/bookings"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -324,7 +328,7 @@ export function BookingCalendar({
   const cancelBooking = async () => {
     if (!viewing) return;
     setCancelling(true);
-    const res = await fetch(`/api/bookings/${viewing.id}`, { method: "DELETE" });
+    const res = await fetch(withBase(`/api/bookings/${encodeURIComponent(viewing.id)}`), { method: "DELETE" });
     setCancelling(false);
     if (!res.ok) {
       const body = await res.json().catch(() => null);

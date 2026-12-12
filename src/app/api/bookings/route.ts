@@ -5,6 +5,7 @@ import { createBookingSchema } from "@/lib/schemas";
 import { isBookingOverlapError, validateBookingWindow } from "@/lib/booking-rules";
 import { notifyBookingCreated } from "@/lib/line";
 import { notifyStaffBookingCreated } from "@/lib/mail";
+import { toPublicBooking } from "@/lib/booking-response";
 
 const OVERLAP_MESSAGE = "ช่วงเวลานี้ถูกจองแล้ว กรุณาเลือกเวลาอื่น";
 
@@ -17,6 +18,9 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const from = searchParams.get("from");
   const to = searchParams.get("to");
+  if ((from && Number.isNaN(Date.parse(from))) || (to && Number.isNaN(Date.parse(to)))) {
+    return NextResponse.json({ error: "ช่วงวันที่ไม่ถูกต้อง" }, { status: 400 });
+  }
 
   const bookings = await prisma.booking.findMany({
     where: {
@@ -38,7 +42,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
   const parsed = createBookingSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -83,7 +87,7 @@ export async function POST(request: NextRequest) {
     await notifyBookingCreated(booking);
     await notifyStaffBookingCreated(booking);
 
-    return NextResponse.json(booking, { status: 201 });
+    return NextResponse.json(toPublicBooking(booking), { status: 201 });
   } catch (err) {
     if (isBookingOverlapError(err)) {
       return NextResponse.json({ error: OVERLAP_MESSAGE }, { status: 409 });

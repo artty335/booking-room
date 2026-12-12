@@ -1,11 +1,47 @@
 import type { NextAuthConfig } from "next-auth";
 import LINE from "next-auth/providers/line";
+import { BASE_PATH, IS_LEGACY_DEPLOYMENT } from "@/lib/base-path";
+
+// On ritthiart.com the app shares an origin with the main website, which runs
+// its own next-auth with the default cookie names on path "/". The booking
+// build therefore uses its own cookie names, scoped to the base path, so the
+// two sessions can never overwrite or read each other.
+// The legacy build keeps Auth.js' default names, so people who are already
+// signed in on the old domain stay signed in after this deploy.
+const authUrl = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL ?? "";
+const secureCookies = authUrl.startsWith("https://") || process.env.VERCEL === "1";
+
+function scopedCookies() {
+  const prefix = secureCookies ? "__Secure-" : "";
+  const options = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: BASE_PATH,
+    secure: secureCookies,
+  };
+  const short = { ...options, maxAge: 60 * 15 };
+  return {
+    sessionToken: { name: `${prefix}rbk.session-token`, options },
+    callbackUrl: { name: `${prefix}rbk.callback-url`, options },
+    csrfToken: { name: `${prefix}rbk.csrf-token`, options },
+    pkceCodeVerifier: { name: `${prefix}rbk.pkce.code_verifier`, options: short },
+    state: { name: `${prefix}rbk.state`, options: short },
+    nonce: { name: `${prefix}rbk.nonce`, options },
+  };
+}
+
+export const SESSION_COOKIE_NAME = IS_LEGACY_DEPLOYMENT
+  ? `${secureCookies ? "__Secure-" : ""}authjs.session-token`
+  : `${secureCookies ? "__Secure-" : ""}rbk.session-token`;
 
 // Lean subset of the auth config — no Prisma import here, since this is
 // what src/proxy.ts uses just to check whether a session exists. DB-backed
 // callbacks (signIn, jwt) live in src/auth.ts instead, which only runs in
 // route handlers and server components.
 export const authConfig = {
+  basePath: `${BASE_PATH}/api/auth`,
+  trustHost: true,
+  ...(IS_LEGACY_DEPLOYMENT ? {} : { cookies: scopedCookies() }),
   providers: [
     LINE({
       clientId: process.env.LINE_LOGIN_CLIENT_ID,
@@ -20,7 +56,7 @@ export const authConfig = {
   ],
   session: { strategy: "jwt" },
   pages: {
-    signIn: "/login",
+    signIn: `${BASE_PATH}/login`,
   },
   callbacks: {
     session({ session, token }) {

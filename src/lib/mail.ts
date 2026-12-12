@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { ROOM_NAME, TIMEZONE } from "@/lib/booking-rules";
+import { deploymentBase } from "@/lib/site";
 
 type NotifiableBooking = {
   title: string;
@@ -27,9 +28,9 @@ function getStaffEmails(): string[] {
 function getLogoUrl(): string | null {
   const explicit = process.env.MAIL_LOGO_URL?.trim();
   if (explicit) return explicit;
-  const base = process.env.NEXTAUTH_URL?.trim();
-  if (!base) return null;
-  return `${base.replace(/\/$/, "")}/205.png`;
+  // The address of this deployment, including its base path, so the logo
+  // resolves on the old domain and on ritthiart.com/booking alike.
+  return `${deploymentBase()}/205.png`;
 }
 
 function formatDate(date: Date): string {

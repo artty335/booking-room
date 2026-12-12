@@ -3,29 +3,31 @@
 import { createTheme } from "@mui/material/styles";
 
 // Fixed light theme — colors never depend on the device's dark/light setting.
+// Palette follows ritthiart.com's tokens (app/globals.css there: --t-green,
+// --t-ink, --t-bg …) so the booking product reads as part of the same site.
 const theme = createTheme({
   colorSchemes: { light: true, dark: false },
   cssVariables: true,
   palette: {
     mode: "light",
     primary: {
-      main: "#06c755",
-      dark: "#05a548",
+      main: "#4A842F",
+      dark: "#3B7025",
       contrastText: "#ffffff",
     },
     background: {
-      default: "#f5f6f8",
+      default: "#FBF8EE",
       paper: "#ffffff",
     },
     text: {
-      primary: "#1a1d21",
-      secondary: "#6b7280",
+      primary: "#2C3A2A",
+      secondary: "#697664",
     },
-    divider: "#e6e8eb",
+    divider: "#E9E5D5",
   },
   shape: { borderRadius: 12 },
   typography: {
-    fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+    fontFamily: "var(--font-plex-thai), system-ui, sans-serif",
     button: { textTransform: "none", fontWeight: 500 },
   },
   components: {
