@@ -43,6 +43,7 @@ export async function proxyRequest(request: Request, env: ProxyEnv, fetchImpl: F
   headers.set("x-forwarded-proto", url.protocol.replace(":", ""));
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
+  const isStatic = url.pathname.startsWith(`${base}/_next/static/`);
   const upstreamReq = new Request(target.toString(), {
     method: request.method,
     headers,
@@ -50,6 +51,9 @@ export async function proxyRequest(request: Request, env: ProxyEnv, fetchImpl: F
     redirect: "manual",
     // Node's fetch needs this for streamed bodies; Workers ignore it.
     ...(hasBody ? { duplex: "half" } : {}),
+    // Never let Cloudflare's cache hold a page or API answer — they carry
+    // per-user data. Hashed static assets may be cached normally.
+    ...(isStatic ? {} : { cf: { cacheTtlByStatus: { "100-599": -1 } } }),
   } as RequestInit);
 
   const upstream = await fetchImpl(upstreamReq);
@@ -70,6 +74,12 @@ export async function proxyRequest(request: Request, env: ProxyEnv, fetchImpl: F
   if (cookies.length) {
     response.headers.delete("set-cookie");
     for (const c of cookies) response.headers.append("set-cookie", c.replace(/;\s*domain=[^;]*/gi, ""));
+  }
+
+  // Belt and braces for shared caches: anything that isn't a hashed static
+  // asset and didn't say otherwise is private.
+  if (!isStatic && !/private|no-store/.test(response.headers.get("cache-control") ?? "")) {
+    response.headers.set("cache-control", "private, no-store");
   }
 
   response.headers.set("x-booking-proxy", "1");

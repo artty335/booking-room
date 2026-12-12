@@ -24,10 +24,10 @@ const Personal = dynamic(() => import("./wrapped-experience").then((m) => m.Pers
   loading: Poster,
 });
 
-export function OrgWrapped(props: { stats: OrgStats; links: WrappedLinks }) {
+export function OrgWrapped(props: { stats: OrgStats; links: WrappedLinks; notice: string | null }) {
   return <Org {...props} />;
 }
 
-export function PersonalWrapped(props: { stats: PersonalStats; links: WrappedLinks }) {
+export function PersonalWrapped(props: { stats: PersonalStats; links: WrappedLinks; notice: string | null }) {
   return <Personal {...props} />;
 }

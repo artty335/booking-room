@@ -115,6 +115,20 @@ test.describe("organisation recap (real data from the fixture)", () => {
     await expect(player(page)).toHaveAttribute("data-paused", "true");
   });
 
+  test("org numbers stay private: no card download or share until approved", async ({ page, context }) => {
+    await signIn(context, "alice", P, "/booking");
+    await open(page, `${ORG}#cta`);
+    await expect(page.getByTestId("wrapped-personal-cta")).toBeVisible();
+    await expect(page.getByTestId("share-panel")).toHaveCount(0);
+  });
+
+  test("fixture data and the simulated clock are labelled on screen", async ({ page, context }) => {
+    await signIn(context, "alice", P, "/booking");
+    await open(page, ORG);
+    await expect(page.getByTestId("wrapped-notice")).toContainText("ข้อมูลทดสอบ");
+    await expect(page.getByTestId("wrapped-notice")).toContainText("เวลาจำลอง");
+  });
+
   test("last scene: replay and exit", async ({ page, context }) => {
     await signIn(context, "alice", P, "/booking");
     await open(page, `${ORG}#cta`);
@@ -172,7 +186,8 @@ test.describe("personal recap", () => {
       expect(pngSize((await download.path())!)).toEqual({ w, h });
     }
     await page.getByTestId("share-copy").click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${P}/booking/recap/2026`);
+    // Org recap is not public in this env, so the shared link is the product page.
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${P}/booking`);
   });
 });
 

@@ -1,17 +1,17 @@
 # Test Report
 
-รันล่าสุด 13 ธ.ค. 2569 บน MacBook (Chrome ระบบ ผ่าน Playwright) · ทุกตัวเลขในหน้านี้มาจากการรันจริง
+รันล่าสุด 13 ธ.ค. 2569 (รอบเกลา) บน MacBook (Chrome ระบบ ผ่าน Playwright) · ทุกตัวเลขในหน้านี้มาจากการรันจริง
 
 ## สรุป
 
 | ชุด | Passed | Failed | Skipped | คำสั่ง |
 |---|---|---|---|---|
-| Unit (Vitest) | **60** | 0 | 0 | `npm test` |
-| E2E (Playwright, production build 2 แบบ) | **55** | 0 | 0 | `npm run e2e:build && npm run e2e` |
+| Unit (Vitest) | **64** | 0 | 0 | `npm test` |
+| E2E (Playwright, production build 2 แบบ) | **69** | 0 | 0 | `npm run e2e:build && npm run e2e` |
 | Type check (`tsc --noEmit`) | ผ่าน | — | — | |
 | ESLint (`src`) | 0 error, 0 warning | — | — | |
 
-E2E แยกตามไฟล์: migration 19 · booking 13 · wrapped 15 · seo 8 (desktop 1440×900 จำนวน 49 · mobile 390×844 จำนวน 6)
+E2E แยกตามไฟล์: migration 19 · booking 13 · security 12 · wrapped 17 · seo 8 (desktop 1440×900 จำนวน 63 · mobile 390×844 จำนวน 6)
 
 ## สภาพแวดล้อม E2E
 
@@ -83,7 +83,18 @@ E2E แยกตามไฟล์: migration 19 · booking 13 · wrapped 15 · 
 
 **E2E — SEO:** title/description/canonical/robots/OG/JSON-LD, H1 เดียว, `lang="th"`, alt ครบ, CTA, sitemap มีเฉพาะหน้า public, หน้า private ตั้ง noindex, visual ของ landing ทั้ง desktop และ mobile
 
+**E2E — security (เพิ่มในรอบเกลา):**
+- CSP: 4 หน้า ไม่มี `securitypolicyviolation` และทุก `<script>` ใน HTML มี nonce ตรงกับ header
+- nonce เปลี่ยนทุก request, โดเมนเดิมก็ใช้ policy เดียวกัน
+- cache isolation: alice กับ bob เห็นเฉพาะของตัวเอง, header เป็น `private`/`no-store`
+- เส้นทาง callback ของ LINE ทั้งบน build ใหม่และโดเมนเดิม, หน้า error แสดงข้อความที่อ่านเข้าใจได้
+- cron: 4 ครั้งพร้อมกันจาก 3 build ส่งการจองละครั้งเดียว
+
+**Unit — share card (เพิ่ม):** ตัวเลขบนการ์ด = ตัวเลขในฉาก (รวม = ยืนยัน + ยกเลิก, ชั่วโมงกับนาทีแยกแบบเดียวกัน, เดือนเดียวกัน), การ์ดส่วนตัวไม่มีข้อมูลคนอื่นและไม่มีฉายาเมื่อข้อมูลน้อย
+
 ## บั๊กที่เทสต์เจอและแก้แล้ว
+
+0. **(รอบเกลา) LINE callback บน build `/booking` ได้ 400 `UnknownAction`:** ถ้าขึ้น production ไปแบบนั้น login ผ่าน ritthiart.com จะไม่สำเร็จเลย แก้แล้วโดยใส่ basePath กลับก่อนส่งให้ Auth.js
 
 1. **wrapper ของ next-auth ทำ basePath หาย:** เมื่อตั้ง `AUTH_URL` ไว้ wrapper จะสร้าง request ใหม่ที่ `pathname` ยังมี `/booking` ติดอยู่ proxy จึงมองไม่เห็นว่าเป็นหน้าส่วนตัว (หน้าเองยังมีตัวกันชั้นที่สอง) แก้แล้วด้วย `appPath()`
 2. **`next start` อ่าน `next.config` ใหม่ตอนรัน:** ต้องมี `BOOKING_BASE_PATH` ตอนรันด้วย ไม่งั้นทุกหน้าได้ 404 บน Vercel ตั้งเป็น env ของ project ก็ครอบทั้งตอน build และตอนรัน
@@ -102,7 +113,16 @@ E2E แยกตามไฟล์: migration 19 · booking 13 · wrapped 15 · 
 - **ขนาดส่วนใหญ่มาจาก MUI ของระบบเดิม**
 - **ภาระของ canvas:** ใช้ particle ไม่เกิน 360 จุด, จำกัด DPR ไว้ที่ 2 และวาดเฉพาะเมื่อมีการเปลี่ยนแปลง (dirty flag)
 
-**Frame rate (Wrapped ภาพรวม เล่น 12 วินาที):**
+**Frame rate (Wrapped ภาพรวม เล่น 12 วินาที) — รอบเกลา ปลดเพดาน vsync ของ Chrome (`--disable-frame-rate-limit --disable-gpu-vsync`):**
+
+| สภาพ | FPS เฉลี่ย | p95 เวลาต่อเฟรม | เฟรมที่นานกว่า 50 ms |
+|---|---|---|---|
+| desktop 1440×900 | 143.7 | 17.7 ms | 0 |
+| mobile 390×844 + CPU ช้าลง 4 เท่า | 152.1 | 17.7 ms | 0 |
+
+แปลว่าเครื่องนี้ render ได้เกิน 60 fps เหลือเฟือ แต่ต้องยืนยันบนมือถือจริง เพราะการจำลอง CPU ไม่ได้จำลอง GPU ของมือถือ
+
+**Frame rate แบบมีเพดาน (รอบแรก):**
 
 | สภาพ | FPS | p95 เวลาต่อเฟรม | เฟรมที่นานกว่า 50 ms |
 |---|---|---|---|
@@ -119,7 +139,15 @@ E2E แยกตามไฟล์: migration 19 · booking 13 · wrapped 15 · 
 - ตัวเลข Wrapped จากข้อมูลจริง เพราะไม่มีสิทธิ์เข้าฐานข้อมูล production
 - Loading poster ของ Wrapped ขึ้นสั้นเกินกว่าจะทดสอบได้เสถียร จึงตรวจด้วยตาเท่านั้น
 
-## ภาพที่ใช้รีวิว (ข้อมูลจำลองในเครื่อง ไม่ใช่ข้อมูลจริง)
+## ภาพและวิดีโอ (ข้อมูลจำลองในเครื่อง ไม่ใช่ข้อมูลจริง)
+
+**รอบเกลา:**
+- `before-after.jpg`, `refined-org-mobile.jpg`, `refined-personal-mobile.jpg`, `refined-desktop.jpg`
+- `personality-reveal-frames.jpg`: 16 เฟรมจากวิดีโอ ห่างกันเฟรมละ 0.4 วินาที
+- วิดีโอ `docs/media/*.webm`: org มือถือ 70 วินาที, personal มือถือ 62 วินาที, org desktop 70 วินาที ไม่ได้ commit เพราะขนาดรวม 29 MB อัดใหม่ได้ด้วย `scripts/wrapped-record.mts`
+- ข้อมูลในภาพ "ก่อน" กับ "หลัง" ต่างกันเล็กน้อย (เช่น 346 กับ 347 ชม.) เพราะ seed ใหม่หลังแก้ timezone ของฐานข้อมูลทดสอบ
+
+**รอบแรก:**
 
 `docs/screenshots/`
 

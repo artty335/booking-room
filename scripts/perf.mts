@@ -6,7 +6,13 @@ import { sessionCookie } from "../e2e/support/session.ts";
 
 const base = process.env.BASE_URL ?? "http://localhost:3102";
 const secret = readFileSync(process.env.SECRET_FILE!, "utf8").trim();
-const browser = await chromium.launch({ channel: "chrome" });
+// UNCAPPED=1 lifts Chrome's vsync/frame-rate cap, so the numbers show how
+// many frames per second the page *can* produce (headroom above 60).
+const uncapped = process.env.UNCAPPED === "1";
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: uncapped ? ["--disable-frame-rate-limit", "--disable-gpu-vsync"] : [],
+});
 
 async function jsWeight(path: string) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -65,6 +71,14 @@ async function fps(label: string, throttle: number, viewport: { width: number; h
   return { label, throttle, ...r };
 }
 
+async function blank() {
+  const page = await browser.newPage();
+  await page.setContent("<p>baseline</p>");
+  const fps = await page.evaluate(() => new Promise<number>((r) => { let n = 0; const s = performance.now(); const f = (t: number) => { n++; if (t - s < 3000) requestAnimationFrame(f); else r(Math.round(n / ((t - s) / 1000))); }; requestAnimationFrame(f); }));
+  await page.close();
+  return fps;
+}
+console.log(JSON.stringify({ uncapped, blankPageFps: await blank() }));
 console.log(JSON.stringify({
   landing: await jsWeight("/"),
   calendar: await jsWeight("/calendar"),

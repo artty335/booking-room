@@ -10,6 +10,7 @@ import {
 } from "@/lib/migration/config";
 import { mapLegacyUrl } from "@/lib/migration/legacy-map";
 import { resolveMigrationMode } from "@/lib/migration/mode";
+import { buildCsp, makeNonce } from "@/lib/csp";
 import {
   MODE_HEADER,
   PENDING_HEADER,
@@ -59,7 +60,14 @@ export default auth((req) => {
   const preview = previewAllowed ? parseMode(req.cookies.get(PREVIEW_COOKIE)?.value) : null;
   const state = resolveMigrationMode(config, serverNow(), preview);
 
+  const nonce = makeNonce();
+  const csp = buildCsp(nonce, {
+    dev: process.env.NODE_ENV === "development",
+    https: raw.protocol === "https:" || process.env.VERCEL === "1",
+  });
   const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
   requestHeaders.set(MODE_HEADER, state.mode);
   requestHeaders.set(PENDING_HEADER, state.cutoverPending ? "1" : "0");
   requestHeaders.delete(PROXY_SECRET_HEADER);
@@ -113,10 +121,13 @@ export default auth((req) => {
   if (rewriteTo) {
     const res = NextResponse.rewrite(new URL(withBase(rewriteTo), req.url), { request: { headers: requestHeaders } });
     res.headers.set("Cache-Control", NO_STORE);
+    res.headers.set("Content-Security-Policy", csp);
     return res;
   }
 
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  res.headers.set("Content-Security-Policy", csp);
+  return res;
 });
 
 export const config = {

@@ -16,6 +16,6 @@ export default async function PersonalRecapPage() {
   await assertWrappedOpen(session);
   // The user is whoever the session says — there is no user id parameter
   // anywhere in this route, so nobody can ask for someone else's recap.
-  const stats = await loadPersonalStats(session.user.id);
-  return <PersonalWrapped stats={stats} links={wrappedLinks(true)} />;
+  const { stats, notice } = await loadPersonalStats(session.user.id);
+  return <PersonalWrapped stats={stats} notice={notice} links={wrappedLinks(true)} />;
 }

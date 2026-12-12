@@ -57,6 +57,9 @@ export const authConfig = {
   session: { strategy: "jwt" },
   pages: {
     signIn: `${BASE_PATH}/login`,
+    // OAuth/callback errors land on our login page (it shows a friendly
+    // "try again" message) instead of Auth.js' default error page.
+    error: `${BASE_PATH}/login`,
   },
   callbacks: {
     session({ session, token }) {

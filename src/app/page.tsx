@@ -295,7 +295,7 @@ export default async function LandingPage() {
                   <h2 id="wrapped-title" className={styles.h2}>
                     2026 Meeting Wrapped
                   </h2>
-                  <p>หนึ่งปีแห่งการทำงานร่วมกัน ย้อนดูว่าห้องประชุมของเราถูกใช้วางแผนและพูดคุยกันมากแค่ไหนในปีนี้</p>
+                  <p>หนึ่งปีแห่งการทำงานร่วมกัน ย้อนดูว่าห้องประชุมของเราถูกจองไปมากแค่ไหน ในวันไหน และเวลาไหนของปีนี้</p>
                   <div className={styles.ctaRow}>
                     <NextLink className={`${styles.btn} ${styles.btnLeaf}`} href="/recap/2026">
                       ดูภาพรวมแห่งปี

@@ -16,6 +16,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  // Both Vercel projects ship the same vercel.json. Set
+  // REMINDERS_CRON_ENABLED=false on the one that should stay quiet; even
+  // without it, the per-booking claim below makes a double send impossible.
+  if (process.env.REMINDERS_CRON_ENABLED === "false") {
+    return NextResponse.json({ remindersSent: 0, skipped: "disabled on this deployment" });
+  }
+
   const todayStart = dayjs().tz(TIMEZONE).startOf("day").toDate();
   const todayEnd = dayjs().tz(TIMEZONE).endOf("day").toDate();
 

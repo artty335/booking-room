@@ -17,7 +17,8 @@
 | `MIGRATION_PREVIEW_NOW` | ว่าง | staging | สมมติเวลา server (เช่น `2026-12-20T00:00`) · ไม่มีผลบน production |
 | `AUTH_URL` | — | B | `https://ritthiart.com/booking/api/auth` (ใช้แทน `NEXTAUTH_URL`; ห้ามเป็น booking.kyuli.com) |
 | `PROXY_SHARED_SECRET` | ว่าง | B | ค่าสุ่มยาว ตรงกับ secret ใน Worker · มีค่าแล้วคนที่เปิด `*.vercel.app` ตรง ๆ จะถูกส่งไป ritthiart.com |
-| `WRAPPED_ORG_PUBLIC` | ว่าง | B | `true` = Wrapped ภาพรวมเปิดให้คนทั่วไป + เข้า sitemap · ต้องได้รับอนุญาตก่อน |
+| `WRAPPED_ORG_PUBLIC` | ว่าง | B | `true` = Wrapped ภาพรวมเปิดให้คนทั่วไป + เข้า sitemap + เปิดปุ่มดาวน์โหลดหรือแชร์การ์ดองค์กร · ต้องได้รับอนุญาตก่อน (ถ้ายังไม่ตั้ง ลิงก์ที่แชร์จาก Wrapped ส่วนตัวจะชี้ไปหน้า `/booking`) |
+| `REMINDERS_CRON_ENABLED` | ว่าง (= เปิด) | ทั้งคู่ | `false` = cron แจ้งเตือนของ project นี้ไม่ทำอะไร · ตั้งใน project ที่ไม่ใช่ตัวหลัก (ถึงไม่ตั้ง การส่งซ้ำก็เกิดไม่ได้อยู่แล้ว) |
 | `WRAPPED_PROMO_UNTIL` | `2027-01-31T23:59:59+07:00` | B | วันสุดท้ายของการ์ด Wrapped บนหน้าปฏิทิน |
 
 ตัวแปรเดิม (`DATABASE_URL`, `DIRECT_URL`, `LINE_*`, `CRON_SECRET`, `RESEND_API_KEY`, `MAIL_FROM`, `STAFF_EMAILS`, `AUTH_SECRET`/`NEXTAUTH_SECRET`) ใช้เหมือนเดิม project B ใช้ **ฐานข้อมูลเดียวกับ A**

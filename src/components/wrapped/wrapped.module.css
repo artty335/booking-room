@@ -181,21 +181,95 @@
   overflow: visible;
 }
 
+/* Portrait: text sits at the bottom of the screen, the graphic fills the
+   top — no dead band under the copy. */
 .split .textBlock {
   position: absolute;
-  left: 7vw;
-  right: 7vw;
-  top: 59.5%;
+  left: 6vw;
+  right: 6vw;
+  bottom: max(78px, calc(env(safe-area-inset-bottom) + 66px));
 }
 
 @media (min-aspect-ratio: 21/20) {
   .split .textBlock {
     left: 6vw;
     right: auto;
-    width: 40vw;
+    bottom: auto;
+    width: 41vw;
     top: 50%;
     transform: translateY(-50%);
   }
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+  will-change: transform;
+}
+
+/* Oversized scene index: editorial texture behind each scene. */
+.ghostNum {
+  position: absolute;
+  right: -2vw;
+  top: 6vh;
+  font-family: var(--font-chakra), sans-serif;
+  font-weight: 700;
+  font-size: clamp(140px, 42vmin, 460px);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--fg) 16%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-aspect-ratio: 21/20) {
+  .ghostNum {
+    right: auto;
+    left: 3vw;
+    top: auto;
+    bottom: -4vh;
+  }
+}
+
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f3b93c;
+  color: #16260f;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+.recap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  margin: 3vmin auto 0;
+  max-width: 460px;
+  text-align: left;
+}
+
+.recap div {
+  border-top: 1.5px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  padding-top: 8px;
+}
+
+.recap b {
+  display: block;
+  font-family: var(--font-chakra), var(--font-plex-thai), sans-serif;
+  font-size: clamp(19px, 4.6vmin, 36px);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.recap span {
+  font-size: 13px;
+  opacity: 0.75;
 }
 
 .center {
@@ -220,8 +294,8 @@
 .mega {
   font-family: var(--font-chakra), var(--font-plex-thai), sans-serif;
   font-weight: 700;
-  font-size: clamp(64px, 19vmin, 230px);
-  line-height: 0.9;
+  font-size: clamp(76px, 24vmin, 240px);
+  line-height: 0.88;
   letter-spacing: -0.02em;
   margin: 0;
   font-variant-numeric: tabular-nums;
@@ -239,24 +313,24 @@
 .big {
   font-family: var(--font-chakra), var(--font-plex-thai), sans-serif;
   font-weight: 700;
-  font-size: clamp(30px, 7.2vmin, 78px);
-  line-height: 1.12;
+  font-size: clamp(33px, 8.8vmin, 84px);
+  line-height: 1.1;
   margin: 0.4vmin 0 0;
 }
 
 .lead {
-  font-size: clamp(16px, 2.6vmin, 24px);
-  line-height: 1.5;
+  font-size: clamp(17px, 2.9vmin, 26px);
+  line-height: 1.45;
   margin: 0 0 1vmin;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .statRow {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  font-size: clamp(14px, 2.2vmin, 19px);
-  margin: 2vmin 0 0;
+  font-size: clamp(15px, 2.4vmin, 20px);
+  margin: 1.8vmin 0 0;
 }
 
 .statRow b {
@@ -383,26 +457,54 @@
   font-size: clamp(40px, 12vmin, 120px);
 }
 
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fbf8ee;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+:global([data-count]) {
+  display: inline-block;
+}
+
 /* personality emblem */
 .emblem {
   position: absolute;
   overflow: visible;
 }
 
-/* share panel */
+/* share panel: preview beside the actions, compact enough for 360 px */
 .share {
-  margin-top: 2.4vmin;
+  margin-top: 2vmin;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: left;
+  max-width: 560px;
+}
+
+.shareActions {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shareHead {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
 }
 
 .shareRow {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .shareBtn {
@@ -410,10 +512,12 @@
   background: transparent;
   color: var(--fg);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 7px 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .shareBtn:hover {
@@ -421,14 +525,16 @@
 }
 
 .preview {
-  width: min(220px, 46vw);
-  border-radius: 14px;
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
+  width: min(150px, 32vw);
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.55);
 }
 
 .status {
-  font-size: 13px;
+  font-size: 12px;
   min-height: 1.2em;
+  margin: 0;
 }
 
 :global(.mt-mask) {

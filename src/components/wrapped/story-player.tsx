@@ -13,6 +13,8 @@ type Props = {
   particleCount: number;
   exitHref: string;
   title: string;
+  /** Shown as a pill in the header, e.g. simulated clock / test data. */
+  notice?: string | null;
 };
 
 const HOLD_MS = 240;
@@ -36,8 +38,9 @@ function useReducedMotion() {
  * All motion (scene timelines, particle morphs, the auto-advance timer) runs
  * on GSAP's global timeline, so pausing it pauses everything at once.
  */
-export function StoryPlayer({ scenes, particleCount, exitHref, title }: Props) {
+export function StoryPlayer({ scenes, particleCount, exitHref, title, notice }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const baseRef = useRef<HTMLDivElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
@@ -126,6 +129,18 @@ export function StoryPlayer({ scenes, particleCount, exitHref, title }: Props) {
       scene.particles(ctx);
       scene.animate?.(ctx);
       if (index !== last) field.startDrift(1.2);
+      // Slow camera move across the whole scene: alternately pushing in and
+      // easing out, always from wherever the previous scene left it, so the
+      // world keeps moving without a jump between scenes.
+      const cam = cameraRef.current;
+      if (cam) {
+        const dur = Number.isFinite(scene.duration) ? scene.duration : 5;
+        tl.to(cam, { scale: index % 2 ? 1 : 1.045, y: index % 2 ? 0 : -6, duration: dur, ease: "sine.inOut" }, 0);
+      }
+      const ghost = root.querySelector('[data-a="ghost"]');
+      if (ghost) {
+        tl.fromTo(ghost, { yPercent: 35, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1.4, ease: "expo.out" }, 0.05);
+      }
     }
 
     fillRefs.current.forEach((el, i) => {
@@ -235,7 +250,14 @@ export function StoryPlayer({ scenes, particleCount, exitHref, title }: Props) {
         wipe();
         return;
       }
-      gsap.to(stageEl.children, { y: -24, autoAlpha: 0, duration: 0.25, ease: "power2.in", onComplete: wipe });
+      // Kinetic exit: words lift off in a quick cascade (anticipation for the
+      // wipe), anything else fades with them.
+      const words = stageEl.querySelectorAll(".mt-item");
+      const exitTl = gsap.timeline({ onComplete: wipe });
+      if (words.length) {
+        exitTl.to(words, { yPercent: -115, rotate: -4, duration: 0.28, ease: "power3.in", stagger: 0.012 }, 0);
+      }
+      exitTl.to(stageEl.children, { autoAlpha: 0, y: -18, duration: 0.24, ease: "power2.in" }, 0.06);
     },
     [index, last, reduced, runWipe, scenes],
   );
@@ -358,6 +380,7 @@ export function StoryPlayer({ scenes, particleCount, exitHref, title }: Props) {
           <span key={i} />
         ))}
       </div>
+      <div ref={cameraRef} className={s.camera}>
       <canvas ref={canvasRef} className={s.canvas} aria-hidden />
 
       <div
@@ -369,7 +392,11 @@ export function StoryPlayer({ scenes, particleCount, exitHref, title }: Props) {
         aria-label={`${index + 1} จาก ${scenes.length}: ${scene.label}`}
         data-testid={`scene-${scene.id}`}
       >
+        <span className={s.ghostNum} data-a="ghost" aria-hidden>
+          {String(index + 1).padStart(2, "0")}
+        </span>
         {stage && fontsReady && scene.render(stage)}
+      </div>
       </div>
       <div className={s.srOnly} aria-live="polite">
         {scene.announce}
@@ -426,6 +453,11 @@ export function StoryPlayer({ scenes, particleCount, exitHref, title }: Props) {
             </a>
           </div>
         </div>
+        {notice && (
+          <span className={s.pill} data-testid="wrapped-notice">
+            {notice}
+          </span>
+        )}
       </div>
 
       {index > 0 && (

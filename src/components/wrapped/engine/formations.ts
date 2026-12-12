@@ -19,9 +19,9 @@ export type Stage = {
 export function makeStage(w: number, h: number): Stage {
   const portrait = h > w * 1.05;
   const art: Box = portrait
-    ? { x: w * 0.07, y: h * 0.12, w: w * 0.86, h: h * 0.4 }
+    ? { x: w * 0.06, y: h * 0.095, w: w * 0.88, h: h * 0.47 }
     : { x: w * 0.5, y: h * 0.16, w: w * 0.44, h: h * 0.68 };
-  const unit = Math.max(5, Math.min(14, Math.min(w, h) / 70));
+  const unit = Math.max(5.5, Math.min(15, Math.min(w, h) / 60));
   return { w, h, portrait, art, unit };
 }
 

@@ -69,7 +69,35 @@ export function countUp(ctx: SceneCtx, key: string, at: number | string, duratio
     };
     write();
     ctx.tl.to(obj, { v: target, duration, ease: "power3.out", onUpdate: write }, at);
+    if (typeof at === "number") {
+      // Anticipation → overshoot → settle on the element, never on the value.
+      ctx.tl.to(el, { scale: 0.94, duration: 0.12, ease: "power2.in", transformOrigin: "0% 70%" }, at + duration - 0.12);
+      ctx.tl.to(el, { scale: 1, duration: 0.6, ease: "elastic.out(1.1, 0.38)" }, at + duration);
+    }
   });
+}
+
+/**
+ * Headline words drop in with overshoot and an alternating tilt — Thai is
+ * split by word (MotionText), so marks never separate from their letters.
+ */
+export function kineticWords(ctx: SceneCtx, selector: string, at: number, opts: { stagger?: number; strength?: number } = {}) {
+  const items = ctx.root.querySelectorAll<HTMLElement>(`${selector} .mt-item`);
+  if (!items.length) return;
+  const k = opts.strength ?? 1;
+  ctx.tl.fromTo(
+    items,
+    { yPercent: 125, rotate: (i: number) => (i % 2 ? 9 : -9) * k, scale: 0.82 },
+    { yPercent: 0, rotate: 0, scale: 1, duration: 0.95, ease: `back.out(${1.6 + k})`, stagger: opts.stagger ?? 0.075 },
+    at,
+  );
+}
+
+/** Supporting line: quick masked cascade, smaller motion than headlines. */
+export function leadWords(ctx: SceneCtx, selector: string, at: number) {
+  const items = ctx.root.querySelectorAll<HTMLElement>(`${selector} .mt-item`);
+  if (!items.length) return;
+  ctx.tl.fromTo(items, { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.7, ease: "expo.out", stagger: 0.045 }, at);
 }
 
 export function popIn(ctx: SceneCtx, key: string, at: number | string, stagger = 0.05) {

@@ -18,7 +18,12 @@
 | Public Wrapped | org recap ต้อง login จนกว่าเจ้าของจะตั้ง `WRAPPED_ORG_PUBLIC=true` · ก่อน cutover เปิดได้เฉพาะ ADMIN/staging | E2E access |
 | Debug/preview | `/migration-status` และ preview cookie ใช้ได้เฉพาะ ADMIN บน production · `MIGRATION_PREVIEW_NOW` ไม่มีผลบน production | unit + E2E (404 สำหรับคนทั่วไป) |
 | Direct hit | ถ้าตั้ง `PROXY_SHARED_SECRET` แล้ว คนที่เปิด `*.vercel.app` ตรง ๆ จะถูก 308 ไป ritthiart.com · Worker ลบ secret ที่ client ปลอมส่งมาเสมอ | unit worker + E2E |
-| Headers | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, CSP (`frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://access.line.me`), ปิด `X-Powered-By` | ตรวจ header |
+| Headers | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, ปิด `X-Powered-By` | ตรวจ header |
+| CSP (รอบเกลา) | ตั้งต่อ request ใน proxy (`src/lib/csp.ts`): `script-src 'self' 'nonce-…' 'strict-dynamic'` (dev เพิ่ม `'unsafe-eval'`), `default-src 'self'`, `connect-src 'self'`, `img-src 'self' data: blob: https:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self' https://access.line.me`, `frame-ancestors 'none'` (+`upgrade-insecure-requests` บน https) · ทุกหน้า render แบบ dynamic อยู่แล้ว จึงได้ nonce ทุกหน้า · JSON-LD ไม่ถูกเรียกใช้เป็นสคริปต์ จึงไม่ต้องมี nonce | E2E security 6 ข้อ |
+| LINE callback (รอบเกลา) | build `/booking` เคยตอบ callback ด้วย 400 UnknownAction → แก้แล้ว · error จาก OAuth กลับมาที่ `/login?error=` | E2E security 3 ข้อ |
+| Worker/origin (รอบเกลา) | ไม่ cache คำตอบที่ไม่ใช่ `/_next/static/` (`cacheTtlByStatus: -1`), บังคับ `private, no-store` ถ้า upstream ไม่ได้กำหนด, ลบ secret ที่ client ปลอมส่งมา, ตัด `Domain=` จาก cookie, ส่งต่อเฉพาะ `/booking*` · ฝั่งแอป: hit ตรงที่ `*.vercel.app` ถูก 308 ไป ritthiart.com และ cookie เป็นแบบ host-only จึงไม่ส่งไปที่ vercel.app | unit 7 ข้อ |
+| Cron ซ้ำ (รอบเกลา) | จองสิทธิ์ต่อการจองก่อนส่ง + `REMINDERS_CRON_ENABLED=false` ปิดทั้ง project | E2E ยิงพร้อมกัน 4 ครั้งจาก 3 build |
+| Cache isolation (รอบเกลา) | หน้าและ API ที่ต้อง login เป็น `private` / `no-store` · Worker ไม่ cache | E2E alice/bob |
 | Cache | API/redirect ใส่ `private, no-store` · หน้าที่ต้อง login เป็น dynamic (`private, no-cache`) | E2E deep links |
 | XSS | ไม่มี `dangerouslySetInnerHTML` ยกเว้น JSON-LD ที่ escape `<` · อีเมลยัง escape HTML เหมือนเดิม | review |
 | Secrets ใน client bundle | ตัวแปร public มีแค่ `NEXT_PUBLIC_BASE_PATH` | review |
@@ -30,7 +35,7 @@
 | หัวข้อ | เหตุผล / ข้อเสนอ |
 |---|---|
 | Rate limiting | บน serverless การจำกัดใน memory ไม่ได้ผลจริง แนะนำตั้ง Cloudflare WAF rate-limit rule บน `ritthiart.com/booking/api/*` (เช่น 60 ครั้งต่อนาทีต่อ IP) หลัง Worker ขึ้น |
-| CSP เต็มรูปแบบ (script-src แบบ nonce) | จะทำให้ทุกหน้าต้อง render แบบ dynamic และกระทบ MUI ที่ inject style จึงทำแค่ชุดที่ไม่มีผลข้างเคียง |
+| `style-src 'unsafe-inline'` | MUI/Emotion inject `<style>` และแอปใช้ style attribute · style รันโค้ดไม่ได้ ความเสี่ยงต่ำ |
 | `GET /api/bookings` ส่งชื่อผู้จองและหัวข้อของทุกคน | เป็นพฤติกรรมเดิมโดยตั้งใจ (ปฏิทินที่ทุกคนเห็นร่วมกัน) ไม่ได้เปลี่ยน |
 | Role ใน JWT รีเฟรชเฉพาะตอน login | พฤติกรรมเดิม ถ้าถอนสิทธิ์ ADMIN ผู้ใช้คนนั้นต้อง logout/login ใหม่ก่อนจึงจะมีผล |
 | Multi-tenant | ระบบมีองค์กรเดียว ไม่มีข้อมูลของหลายองค์กรให้แยก |

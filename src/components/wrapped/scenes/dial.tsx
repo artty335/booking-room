@@ -9,7 +9,7 @@ const SWEEP = Math.PI * 1.5;
 export const dialAngle = (hour: number) => START + ((hour - DIAL.from) / (DIAL.to - DIAL.from)) * SWEEP;
 
 export function dialGeometry(stage: Stage) {
-  const r = Math.min(stage.art.w, stage.art.h) * 0.26;
+  const r = Math.min(stage.art.w, stage.art.h) * 0.29;
   return {
     r,
     cx: stage.art.x + stage.art.w / 2,

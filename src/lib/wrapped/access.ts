@@ -18,12 +18,18 @@ export async function assertWrappedOpen(session: Session | null) {
   notFound();
 }
 
+export const isOrgWrappedPublic = () => process.env.WRAPPED_ORG_PUBLIC === "true";
+
 export function wrappedLinks(signedIn: boolean): WrappedLinks {
+  const orgPublic = isOrgWrappedPublic();
   return {
     org: withBase("/recap/2026"),
     personal: withBase("/recap/2026/me"),
     booking: withBase("/calendar"),
     exit: withBase(signedIn ? "/calendar" : "/"),
-    orgShareUrl: canonicalUrl("/recap/2026"),
+    // Until the owner approves publishing the organisation recap, shared
+    // links point at the public product page instead.
+    orgShareUrl: canonicalUrl(orgPublic ? "/recap/2026" : "/"),
+    orgPublic,
   };
 }

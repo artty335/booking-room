@@ -88,4 +88,13 @@ describe("booking proxy worker", () => {
     expect(cookies[0]).toBe("rbk.session-token=v; Path=/booking; HttpOnly; SameSite=Lax");
     expect(cookies.join("\n")).not.toMatch(/domain=/i);
   });
+
+  it("marks dynamic answers private, leaves hashed static assets cacheable", async () => {
+    const page = await proxyRequest(new Request("https://ritthiart.com/booking/calendar"), ENV, async () => new Response("<html>", { headers: { "cache-control": "public, max-age=60" } }));
+    expect(page.headers.get("cache-control")).toBe("private, no-store");
+    const own = await proxyRequest(new Request("https://ritthiart.com/booking/api/bookings"), ENV, async () => new Response("[]", { headers: { "cache-control": "private, no-store" } }));
+    expect(own.headers.get("cache-control")).toBe("private, no-store");
+    const asset = await proxyRequest(new Request("https://ritthiart.com/booking/_next/static/chunks/a.js"), ENV, async () => new Response("x", { headers: { "cache-control": "public, max-age=31536000, immutable" } }));
+    expect(asset.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+  });
 });

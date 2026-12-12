@@ -14,6 +14,8 @@ import { MotionText } from "../motion-text";
 import s from "../wrapped.module.css";
 import {
   $,
+  kineticWords,
+  leadWords,
   C,
   countUp,
   fmt,
@@ -29,6 +31,7 @@ import {
   WEEKDAYS_SHORT,
 } from "./common";
 import type { SceneDef } from "./types";
+import { hoursMinutes } from "@/lib/wrapped/share-data";
 import { DIAL, DialOverlay, dialAngle, dialGeometry } from "./dial";
 
 export const MAX_PARTICLES = 360;
@@ -114,7 +117,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
       popIn(ctx, "kicker", 0.1);
       ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.mega} .mt-item`), { yPercent: 120, rotate: -12, scale: 0.6 }, { yPercent: 0, rotate: 0, scale: 1, duration: 1, ease: "back.out(1.4)", stagger: 0.08 }, 0.2);
       ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.wordmark} .mt-item`), { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "expo.out", stagger: 0.025 }, 0.6);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.07 }, 1.0);
+      leadWords(ctx, `.${s.lead}`, 1.0);
       popIn(ctx, "note", 1.5);
     },
   };
@@ -141,7 +144,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
         ),
         particles: (ctx) => ctx.field.morphTo([], { duration: 0.6 }),
         animate: (ctx) => {
-          ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.big} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.06 }, 0.1);
+          kineticWords(ctx, `.${s.big}`, 0.1);
           popIn(ctx, "p", 0.5);
         },
       },
@@ -181,10 +184,10 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     particles: (ctx) => {
       ctx.field.setGhosts([], C.forest, 0, 0.3);
       const targets = textFormation(String(stats.totalReservations), ctx.displayFont, ctx.stage.art, n, C.forest, ctx.stage.unit);
-      ctx.field.morphTo(targets, { duration: 1.5, spread: 0.9, from: "random", ease: "expo.inOut" });
+      ctx.field.morphTo(targets, { duration: 1.5, spread: 0.9, from: "random"});
     },
     animate: (ctx) => {
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 0.1);
+      leadWords(ctx, `.${s.lead}`, 0.1);
       ctx.tl.fromTo($(ctx.root, "count")[0]?.parentElement ?? [], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.5);
       countUp(ctx, "count", 0.5, 1.6);
       popIn(ctx, "row", 1.4, 0.12);
@@ -229,7 +232,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
                 </span>
               )}
             </p>
-            <p className={s.note} data-a="row">นับจากเวลาที่จองไว้ (ไม่ได้วัดว่าห้องถูกใช้จริงทุกครั้ง)</p>
+            <p className={s.note} data-a="row">นับจากช่วงเวลาที่จองไว้ ระบบไม่มีการเช็กอิน จึงไม่ได้วัดว่าประชุมเกิดขึ้นจริง</p>
           </div>
         </div>
       );
@@ -237,12 +240,12 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     particles: (ctx) => {
       const r = Math.min(ctx.stage.art.w, ctx.stage.art.h) * 0.42;
       const targets = ringFormation(ctx.stage.art.x + ctx.stage.art.w / 2, ctx.stage.art.y + ctx.stage.art.h / 2, r, n, C.green, C.forest, ctx.stage.unit * 0.9);
-      ctx.field.morphTo(targets, { duration: 1.4, spread: 0.7, from: "start", ease: "expo.inOut" });
+      ctx.field.morphTo(targets, { duration: 1.4, spread: 0.7, from: "start"});
     },
     animate: (ctx) => {
       ctx.tl.fromTo($(ctx.root, "hand-m"), { rotate: -360, svgOrigin: "0 0" }, { rotate: 360 * 2, svgOrigin: "0 0", duration: 3.2, ease: "power2.inOut" }, 0.3);
       ctx.tl.fromTo($(ctx.root, "hand-h"), { rotate: -90, svgOrigin: "0 0" }, { rotate: 150, svgOrigin: "0 0", duration: 3.2, ease: "power2.inOut" }, 0.3);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 0.2);
+      leadWords(ctx, `.${s.lead}`, 0.2);
       countUp(ctx, "hours", 0.5, 2.6);
       popIn(ctx, "unit", 0.9);
       popIn(ctx, "row", 1.6, 0.12);
@@ -292,11 +295,11 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     },
     particles: (ctx) => {
       const { targets } = barsFormation(ctx.stage.art, monthValues, [], busiestSet, n, { base: C.cream, hi: C.sun });
-      ctx.field.morphTo(targets, { duration: 1.5, spread: 0.9, from: "center", ease: "expo.inOut" });
+      ctx.field.morphTo(targets, { duration: 1.5, spread: 0.9, from: "center"});
     },
     animate: (ctx) => {
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 0.2);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.big} .mt-item`), { yPercent: 120, rotate: 5 }, { yPercent: 0, rotate: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.9);
+      leadWords(ctx, `.${s.lead}`, 0.2);
+      kineticWords(ctx, `.${s.big}`, 0.9);
       ctx.tl.fromTo($(ctx.root, "axis"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.05 }, 0.8);
       ctx.tl.fromTo($(ctx.root, "peak"), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "back.out(2)" }, 1.7);
       popIn(ctx, "row", 1.6);
@@ -338,15 +341,15 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     },
     particles: (ctx) => {
       const { targets } = barsFormation(ctx.stage.art, stats.weekdays, [], favSet, n, { base: C.forest, hi: C.cream });
-      ctx.field.morphTo(targets, { duration: 1.3, spread: 1, from: "random", ease: "power4.inOut" });
+      ctx.field.morphTo(targets, { duration: 1.3, spread: 1, from: "random"});
     },
     animate: (ctx) => {
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 0.2);
+      leadWords(ctx, `.${s.lead}`, 0.2);
       // A beat runs across the days and lands on the favourite.
       const axis = Array.from($(ctx.root, "axis"));
       ctx.tl.fromTo(axis, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, stagger: 0.04 }, 0.6);
       ctx.tl.to(axis, { keyframes: [{ y: -10, duration: 0.14 }, { y: 0, duration: 0.2 }], stagger: 0.12, ease: "power2.out" }, 1.0);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.big} .mt-item`), { yPercent: 120, rotate: -6 }, { yPercent: 0, rotate: 0, duration: 0.9, ease: "back.out(1.6)", stagger: 0.08 }, 1.6);
+      kineticWords(ctx, `.${s.big}`, 1.6);
       popIn(ctx, "row", 2.0);
     },
   });
@@ -355,18 +358,18 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
   const peakSet = new Set(peak?.keys ?? []);
   scenes.push({
     id: "peak-time",
-    label: "เวลาเริ่มประชุมยอดนิยม",
+    label: "เวลาเริ่มที่จองมากที่สุด",
     bg: C.violet,
     fg: C.cream,
     duration: 7,
     wipe: "circle",
-    announce: peak ? `เวลาเริ่มประชุมที่นิยมที่สุดคือ ${joinTies(peak.keys.map(hourLabel))} น.` : "",
+    announce: peak ? `เวลาเริ่มที่ถูกจองมากที่สุดคือ ${joinTies(peak.keys.map(hourLabel))} น.` : "",
     render: (stage) => {
       return (
         <div className={`${s.scene} ${s.split}`}>
           <DialOverlay stage={stage} />
           <div className={s.textBlock}>
-            <MotionText as="p" text="ช่วงเวลาที่คนเริ่มประชุมมากที่สุด" className={s.lead} />
+            <MotionText as="p" text="เวลาเริ่มที่ถูกจองมากที่สุด" className={s.lead} />
             <p className={s.mega} style={{ color: C.sun }} data-a="peak-label">
               {peak ? joinTies(peak.keys.map(hourLabel)) : "—"}
             </p>
@@ -389,7 +392,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     particles: (ctx) => {
       const { r, cx, cy, outer } = dialGeometry(ctx.stage);
       const { targets } = dialFormation(cx, cy, r, stats.startHours, DIAL, peakSet, n, { base: C.cream, hi: C.sun }, ctx.stage.unit, outer);
-      ctx.field.morphTo(targets, { duration: 1.4, spread: 0.8, from: { x: cx, y: cy }, ease: "expo.inOut" });
+      ctx.field.morphTo(targets, { duration: 1.4, spread: 0.8, from: { x: cx, y: cy }});
     },
     animate: (ctx) => {
       const needle = $(ctx.root, "needle")[0];
@@ -402,7 +405,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
       }
       ctx.tl.fromTo($(ctx.root, "track"), { drawSVG: "0%" }, { drawSVG: "100%", duration: 1.2, ease: "power2.inOut" }, 0.2);
       ctx.tl.fromTo($(ctx.root, "dial"), { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.06, ease: "back.out(2)" }, 0.5);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 0.2);
+      leadWords(ctx, `.${s.lead}`, 0.2);
       ctx.tl.fromTo($(ctx.root, "peak-label"), { autoAlpha: 0, scale: 1.4, filter: "blur(8px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "expo.out" }, 2.0);
       popIn(ctx, "row", 2.4, 0.1);
     },
@@ -434,7 +437,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
       ctx.field.morphTo(targets, { duration: 1.5, spread: 1.1, from: "random", ease: "back.inOut(1.2)" });
     },
     animate: (ctx) => {
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 0.2);
+      leadWords(ctx, `.${s.lead}`, 0.2);
       countUp(ctx, "users", 0.6, 1.8);
       popIn(ctx, "unit", 0.9);
       popIn(ctx, "row", 1.6);
@@ -449,7 +452,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     fg: C.cream,
     duration: 7,
     wipe: "blinds",
-    announce: `การจองสะสม ${fmt(stats.confirmed)} ครั้ง ใน ${fmt(stats.activeDays)} วันที่มีการประชุม`,
+    announce: `การจองสะสม ${fmt(stats.confirmed)} ครั้ง ใน ${fmt(stats.activeDays)} วันที่มีการจองห้องประชุม`,
     render: (stage) => {
       const pts = journeyPoints(stage, stats, monthIdx);
       const d = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
@@ -467,7 +470,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
           <div className={s.textBlock}>
             <MotionText as="p" text="เส้นทางของเราตลอดปี" className={s.lead} />
             <p className={s.big} data-a="row">
-              {fmt(stats.activeDays)} วันที่มีการประชุม
+              {fmt(stats.activeDays)} วันที่มีการจองห้องประชุม
             </p>
             <p className={s.statRow} data-a="row">
               {firstLabel && (
@@ -482,7 +485,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
               )}
             </p>
             {stats.upcomingConfirmed > 0 && (
-              <p className={s.note} data-a="row">และยังมีอีก {fmt(stats.upcomingConfirmed)} การจองที่รอถึงวันประชุม</p>
+              <p className={s.note} data-a="row">และยังมีอีก {fmt(stats.upcomingConfirmed)} การจองที่ยังไม่ถึงวันนัด</p>
             )}
           </div>
         </div>
@@ -490,7 +493,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     },
     particles: (ctx) => {
       const pts = journeyPoints(ctx.stage, stats, monthIdx);
-      ctx.field.morphTo(pathFormation(pts, n, C.leaf, ctx.stage.unit * 0.9), { duration: 1.6, spread: 1.4, from: "start", ease: "expo.inOut" });
+      ctx.field.morphTo(pathFormation(pts, n, C.leaf, ctx.stage.unit * 0.9), { duration: 1.6, spread: 1.4, from: "start"});
     },
     animate: (ctx) => {
       const line = $(ctx.root, "line")[0] as unknown as SVGPathElement | undefined;
@@ -518,7 +521,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
         }
       }
       ctx.tl.fromTo($(ctx.root, "axis"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.2 }, 0.6);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.lead} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 0.2);
+      leadWords(ctx, `.${s.lead}`, 0.2);
       popIn(ctx, "row", 1.2, 0.15);
     },
   });
@@ -550,7 +553,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     },
     animate: (ctx) => {
       ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.mega} .mt-item`), { yPercent: 120, scale: 0.7 }, { yPercent: 0, scale: 1, duration: 1, ease: "back.out(1.5)" }, 0.3);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.big} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.07 }, 0.8);
+      kineticWords(ctx, `.${s.big}`, 0.8);
     },
   });
 
@@ -566,7 +569,25 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     render: () => (
       <div className={`${s.scene} ${s.center}`}>
         <p className={s.kicker} data-a="p">2026 Meeting Wrapped</p>
-        <MotionText as="h2" text="ปีนี้ของคุณเป็นอย่างไร?" className={s.big} />
+        <MotionText as="h2" text="ถึงคิวปีของคุณแล้ว" className={s.big} />
+        <div className={s.recap} data-a="p" aria-label="สรุปตัวเลขของทั้งปี">
+          <div>
+            <b>{fmt(stats.totalReservations)}</b>
+            <span>การจองผ่านระบบ</span>
+          </div>
+          <div>
+            <b>{hoursMinutes(stats.reservedMinutes)}</b>
+            <span>เวลาที่จองไว้รวม</span>
+          </div>
+          <div>
+            <b>{fmt(stats.uniqueUsers)} คน</b>
+            <span>ร่วมจองห้อง</span>
+          </div>
+          <div>
+            <b>{busiest ? joinTies(busiest.keys.map((m) => MONTHS_LONG[m])) : "—"}</b>
+            <span>เดือนที่ถูกจองมากที่สุด</span>
+          </div>
+        </div>
         <div className={s.ctaRow} data-a="p">
           <a className={s.btnPrimary} href={input.links.personal} data-testid="wrapped-personal-cta">
             ดูสถิติการจองของคุณ
@@ -588,7 +609,7 @@ export function buildOrgScenes(input: OrgSceneInput): SceneDef[] {
     },
     animate: (ctx) => {
       popIn(ctx, "p", 0.6, 0.12);
-      ctx.tl.fromTo(ctx.root.querySelectorAll(`.${s.big} .mt-item`), { yPercent: 115 }, { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.07 }, 0.2);
+      kineticWords(ctx, `.${s.big}`, 0.2);
     },
   });
 

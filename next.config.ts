@@ -22,16 +22,8 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=()",
   },
-  {
-    // Script/style sources are left open on purpose: MUI injects inline
-    // styles and Next.js inline bootstrap scripts, and a nonce-based CSP would
-    // force every page to render dynamically. These directives still block
-    // framing, <base> hijacking, plugins and form posts to foreign origins
-    // (LINE's authorize endpoint is the only off-site form target).
-    key: "Content-Security-Policy",
-    value:
-      "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://access.line.me",
-  },
+  // Content-Security-Policy is set per request (with a script nonce) in
+  // src/proxy.ts — see src/lib/csp.ts.
 ];
 
 const nextConfig: NextConfig = {
@@ -42,6 +34,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
   poweredByHeader: false,
+  // The floating Next.js indicator is dev-only anyway; keep dev screenshots
+  // and recordings clean too.
+  devIndicators: false,
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

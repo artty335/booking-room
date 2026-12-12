@@ -32,6 +32,8 @@
    - `AUTH_URL=https://ritthiart.com/booking/api/auth` และ**ลบ `NEXTAUTH_URL` ที่ชี้ booking.kyuli.com ออก ถ้าคัดลอกติดมา**
    - `PROXY_SHARED_SECRET`: ค่าสุ่มยาว
    - ยังไม่ต้องตั้ง `MIGRATION_READY`
+   - ตั้ง `REMINDERS_CRON_ENABLED=false` ใน project ที่จะไม่ใช้ส่งแจ้งเตือน (แนะนำให้ project A ส่งต่อไปจนวันที่ปลดโดเมนเดิม แล้วสลับมาที่ B)
+   - `UPSTREAM_ORIGIN` ของ Worker ให้ใช้ **production domain ของ project** (`<project>.vercel.app`) ห้ามใช้ URL ของ deployment รายตัว เพราะจะถูก Deployment Protection บล็อก
    - deploy แล้วจด URL production ของ project นี้ เช่น `https://booking-room-xxxx.vercel.app`
 4. [ ] **LINE Developers Console:** ที่ LINE Login channel เดิม หัวข้อ Callback URL ให้**เพิ่ม** `https://ritthiart.com/booking/api/auth/callback/line` และเก็บของเดิมไว้
 5. [ ] **Cloudflare Worker:**
@@ -43,13 +45,13 @@
      npx wrangler@4 secret put PROXY_SHARED_SECRET   # ค่าเดียวกับบน Vercel B
      npx wrangler@4 deploy
      ```
-6. [ ] **ตรวจเว็บใหม่ด้วยบัญชีจริง:**
+6. [ ] **ตรวจเว็บใหม่ด้วยบัญชีจริง** (ดู `VERIFICATION-CHECKLISTS.md` B ด้วย):
    - [ ] `https://ritthiart.com/booking` ขึ้นหน้า landing
    - [ ] กด login ด้วย LINE ได้ แล้วไปที่ `/booking/calendar` เห็นการจองเดิมครบ
    - [ ] ลองจองแล้วยกเลิก 1 รายการ และได้ข้อความ LINE
    - [ ] หน้า ritthiart.com อื่น ๆ ยังปกติ และ login ของ whoami ไม่หลุด
    - [ ] `https://<project-B>.vercel.app/booking` ถูกส่งไปที่ ritthiart.com
-7. [ ] **ตรวจ Wrapped บนข้อมูลจริงในฐานะ ADMIN:** เปิด `https://ritthiart.com/booking/recap/2026` (ก่อน cutover เปิดได้เฉพาะ ADMIN) เทียบตัวเลข 2–3 ค่ากับการนับจาก DB เช่น จำนวนการจองปี 2569
+7. [ ] **ตรวจ Wrapped บนข้อมูลจริงในฐานะ ADMIN:** ทำตาม `VERIFICATION-CHECKLISTS.md` A (มี SQL อ่านอย่างเดียวให้แล้ว) และต้อง**ไม่มี**ป้าย "ข้อมูลทดสอบ" หรือ "เวลาจำลอง" บนหน้าจอ
 8. [ ] **(ไม่บังคับ) ทดสอบ staging:** สร้าง Preview deployment ที่ตั้ง `MIGRATION_PREVIEW_ENABLED=true` และ `MIGRATION_PREVIEW_NOW=2026-12-20T00:00` เพื่อดูทุกโหมดโดยไม่ต้องรอเวลาจริง
 9. [ ] **อนุมัติย้าย:** ตั้ง `MIGRATION_READY=true` ใน**ทั้ง project A และ B** แล้ว Redeploy ทั้งคู่ ทำก่อนเที่ยงคืนวันที่ 20 ได้เลย เพราะระบบจะสลับเองตรงเวลา
 10. [ ] เปิด `/migration-status` บนทั้งสองที่ ต้องเห็น `MIGRATION_READY: true` และเวลา cutover ถูกต้อง

@@ -21,7 +21,7 @@ for (const sc of (scenesArg ?? "").split(",")) {
   await page.waitForTimeout(Number(wait ?? 3500));
   // freeze so the screenshot is stable
   await page.evaluate(() => (window as any).gsap?.globalTimeline?.pause?.());
-  const file = `${SP}/shots/${route.replace(/\W+/g, "_")}-${sc || "root"}-${w}x${h}.png`;
+  const file = `${process.env.OUT_DIR ?? `${SP}/shots`}/${route.replace(/\W+/g, "_")}-${sc || "root"}-${w}x${h}.png`;
   await page.screenshot({ path: file });
   console.log(file);
 }

@@ -115,7 +115,9 @@ export class ParticleField {
     this.morph?.kill();
     const duration = opts.duration ?? 1.1;
     const spread = opts.spread ?? 0.5;
-    const ease = opts.ease ?? "expo.inOut";
+    // Default: a small pull-back before leaving and a small overshoot on
+    // arrival — anticipation and follow-through on every formation change.
+    const ease = opts.ease ?? "back.inOut(1.35)";
     const n = this.particles.length;
     const order = this.orderFor(targets, opts.from ?? "start");
     const tl = gsap.timeline({ delay: opts.delay ?? 0, onUpdate: () => (this.dirty = true) });

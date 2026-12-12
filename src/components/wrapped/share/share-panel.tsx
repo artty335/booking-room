@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import s from "../wrapped.module.css";
 import { canvasToBlob, drawShareCard, SHARE_SIZES, type ShareData, type ShareFormat } from "./share-card";
 
+const SHORT: Record<ShareFormat, string> = { story: "สตอรี่ 9:16", square: "โพสต์ 1:1", summary: "การ์ดสรุป" };
+
 function readFonts(el: HTMLElement) {
   const cs = getComputedStyle(el);
   return {
@@ -82,24 +84,29 @@ export function SharePanel({ data, shareUrl, fileStem }: { data: ShareData; shar
         // eslint-disable-next-line @next/next/no-img-element -- local data URL preview
         <img className={s.preview} src={preview} alt="ตัวอย่างการ์ดสรุปแบบสตอรี่" data-testid="share-preview" />
       )}
-      <div className={s.shareRow}>
-        {(Object.keys(SHARE_SIZES) as ShareFormat[]).map((f) => (
-          <button key={f} type="button" className={s.shareBtn} onClick={() => download(f)} data-testid={`share-download-${f}`}>
-            ดาวน์โหลด{SHARE_SIZES[f].label}
+      <div className={s.shareActions}>
+        <p className={s.shareHead}>บันทึกรูปไว้แชร์ (ไม่มีชื่อหรือหัวข้อประชุม)</p>
+        <div className={s.shareRow}>
+          {(Object.keys(SHARE_SIZES) as ShareFormat[]).map((f) => (
+            <button key={f} type="button" className={s.shareBtn} onClick={() => download(f)} data-testid={`share-download-${f}`} aria-label={`ดาวน์โหลด${SHARE_SIZES[f].label}`}>
+              {SHORT[f]}
+            </button>
+          ))}
+        </div>
+        <div className={s.shareRow}>
+          <button type="button" className={s.shareBtn} onClick={copy} data-testid="share-copy">
+            คัดลอกลิงก์
           </button>
-        ))}
-        <button type="button" className={s.shareBtn} onClick={copy} data-testid="share-copy">
-          คัดลอกลิงก์
-        </button>
-        {canShare && (
-          <button type="button" className={s.shareBtn} onClick={share}>
-            แชร์…
-          </button>
-        )}
+          {canShare && (
+            <button type="button" className={s.shareBtn} onClick={share}>
+              แชร์…
+            </button>
+          )}
+        </div>
+        <p className={s.status} aria-live="polite">
+          {status}
+        </p>
       </div>
-      <p className={s.status} aria-live="polite">
-        {status}
-      </p>
     </div>
   );
 }

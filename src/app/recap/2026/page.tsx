@@ -4,10 +4,10 @@ import { auth } from "@/auth";
 import { IS_LEGACY_DEPLOYMENT } from "@/lib/base-path";
 import { canonicalUrl } from "@/lib/site";
 import { loadOrgStats } from "@/lib/wrapped/load";
-import { assertWrappedOpen, wrappedLinks } from "@/lib/wrapped/access";
+import { assertWrappedOpen, isOrgWrappedPublic, wrappedLinks } from "@/lib/wrapped/access";
 import { OrgWrapped } from "@/components/wrapped/wrapped-loader";
 
-const isPublic = () => process.env.WRAPPED_ORG_PUBLIC === "true";
+const isPublic = isOrgWrappedPublic;
 
 export async function generateMetadata(): Promise<Metadata> {
   const indexable = isPublic() && !IS_LEGACY_DEPLOYMENT;
@@ -27,6 +27,6 @@ export default async function OrgRecapPage() {
   // Aggregate-only, but still internal until the owner approves publishing.
   if (!isPublic() && !session?.user) redirect("/login?next=/recap/2026");
   await assertWrappedOpen(session);
-  const stats = await loadOrgStats();
-  return <OrgWrapped stats={stats} links={wrappedLinks(Boolean(session?.user))} />;
+  const { stats, notice } = await loadOrgStats();
+  return <OrgWrapped stats={stats} notice={notice} links={wrappedLinks(Boolean(session?.user))} />;
 }
