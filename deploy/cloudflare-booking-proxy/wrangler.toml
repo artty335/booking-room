@@ -1,0 +1,26 @@
+# Cloudflare Worker that serves https://ritthiart.com/booking/* from the
+# Vercel project built with BOOKING_BASE_PATH=/booking.
+#
+# NOT DEPLOYED. Deploying adds a route on the live ritthiart.com zone; do it
+# only with the owner's approval, following DEPLOYMENT-GUIDE.md.
+#
+#   cd deploy/cloudflare-booking-proxy
+#   npx wrangler@4 secret put PROXY_SHARED_SECRET   # same value as on Vercel
+#   npx wrangler@4 deploy
+#
+# A more specific route wins over the existing ritthiart-outage worker on
+# ritthiart.com/*, so only /booking* is affected.
+
+name = "ritthiart-booking-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "ritthiart.com/booking*", zone_name = "ritthiart.com" },
+]
+
+[vars]
+# Replace with the production URL of the /booking Vercel project.
+UPSTREAM_ORIGIN = "https://REPLACE-WITH-BOOKING-PROJECT.vercel.app"
+BASE_PATH = "/booking"
