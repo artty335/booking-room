@@ -118,6 +118,28 @@
   background: var(--green-2);
 }
 
+.buttonGhost {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 13px 20px;
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1.5px solid #d5e3c2;
+  background: #fff;
+}
+
+.buttonGhost:hover {
+  border-color: var(--green);
+}
+
+.buttonGhost:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
 .button:active {
   transform: translateY(1px);
 }

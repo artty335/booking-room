@@ -14,8 +14,9 @@ export const MIGRATION_MODES = [
 export type MigrationMode = (typeof MIGRATION_MODES)[number];
 
 export const DEFAULT_SCHEDULE = {
-  announcementAt: "2026-12-16T00:00:00+07:00",
-  cutoverAt: "2026-12-20T00:00:00+07:00",
+  // Owner, 13 Dec 2026: banner from today, move on 17 Dec (was 16 / 20 Dec).
+  announcementAt: "2026-12-13T00:00:00+07:00",
+  cutoverAt: "2026-12-17T00:00:00+07:00",
   redirectAt: "2027-01-03T00:00:00+07:00",
   targetUrl: "https://ritthiart.com/booking",
 } as const;

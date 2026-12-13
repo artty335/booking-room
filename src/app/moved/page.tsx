@@ -71,6 +71,11 @@ export default async function MovedPage() {
                 →
               </span>
             </a>
+            <a className={styles.buttonGhost} href={`${target}/recap/2026/me`} data-testid="moved-wrapped-cta">
+              ดู 2026 Wrapped ของคุณ
+            </a>
+          </div>
+          <div className={styles.cta} style={{ marginTop: 12 }}>
             <span className={styles.url}>{targetLabel}</span>
           </div>
           <p className={styles.thanks}>ขอบคุณที่ไว้วางใจและใช้งานระบบของเรามาโดยตลอด</p>
@@ -129,8 +134,8 @@ export default async function MovedPage() {
 
       <aside className={styles.wrapped} aria-label="2026 Meeting Wrapped">
         <strong>2026 Meeting Wrapped</strong>
-        <span>หนึ่งปีแห่งการทำงานร่วมกัน ย้อนดูสถิติการจองห้องประชุมตลอดปีนี้</span>
-        <a href={`${target}/recap/2026`}>ดู Wrapped</a>
+        <span>หนึ่งปีแห่งการทำงานร่วมกัน ย้อนดูสถิติการจองห้องประชุมของคุณตลอดปีนี้ (เข้าสู่ระบบด้วย LINE บัญชีเดิม)</span>
+        <a href={`${target}/recap/2026/me`}>ดู Wrapped ของคุณ</a>
       </aside>
 
       <footer className={styles.footer}>

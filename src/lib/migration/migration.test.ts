@@ -9,8 +9,8 @@ const cfg = (env: Record<string, string> = {}) => readMigrationConfig(env);
 describe("migration config", () => {
   it("defaults: schedule from the brief, READY false, no override", () => {
     const c = cfg();
-    expect(c.announcementAt.toISOString()).toBe("2026-12-15T17:00:00.000Z");
-    expect(c.cutoverAt.toISOString()).toBe("2026-12-19T17:00:00.000Z");
+    expect(c.announcementAt.toISOString()).toBe("2026-12-12T17:00:00.000Z");
+    expect(c.cutoverAt.toISOString()).toBe("2026-12-16T17:00:00.000Z");
     expect(c.redirectAt.toISOString()).toBe("2027-01-02T17:00:00.000Z");
     expect(c.targetUrl).toBe("https://ritthiart.com/booking");
     expect(c.ready).toBe(false);
@@ -33,7 +33,7 @@ describe("migration config", () => {
   it("falls back to the default schedule when the order is wrong", () => {
     const c = cfg({ MIGRATION_CUTOVER_AT: "2026-12-10T00:00" });
     expect(c.errors.length).toBe(1);
-    expect(c.cutoverAt.toISOString()).toBe("2026-12-19T17:00:00.000Z");
+    expect(c.cutoverAt.toISOString()).toBe("2026-12-16T17:00:00.000Z");
   });
 
   it("rejects bad dates, non-https targets and unknown overrides", () => {
@@ -67,11 +67,11 @@ describe("resolveMigrationMode (server time is the source of truth)", () => {
   const notReady = cfg();
 
   it.each([
-    ["before 16 Dec", "2026-12-15T23:59:59", "NORMAL"],
-    ["exactly when the banner starts", "2026-12-16T00:00:00", "ANNOUNCEMENT"],
-    ["during the announcement", "2026-12-18T12:00:00", "ANNOUNCEMENT"],
-    ["one second before cutover", "2026-12-19T23:59:59", "ANNOUNCEMENT"],
-    ["exactly at cutover", "2026-12-20T00:00:00", "MIGRATED"],
+    ["before 13 Dec", "2026-12-12T23:59:59", "NORMAL"],
+    ["exactly when the banner starts", "2026-12-13T00:00:00", "ANNOUNCEMENT"],
+    ["during the announcement", "2026-12-15T12:00:00", "ANNOUNCEMENT"],
+    ["one second before cutover", "2026-12-16T23:59:59", "ANNOUNCEMENT"],
+    ["exactly at cutover", "2026-12-17T00:00:00", "MIGRATED"],
     ["one second before the permanent redirect", "2027-01-02T23:59:59", "MIGRATED"],
     ["exactly at the permanent redirect", "2027-01-03T00:00:00", "PERMANENT_REDIRECT"],
   ])("%s → %s", (_label, when, expected) => {
@@ -79,7 +79,7 @@ describe("resolveMigrationMode (server time is the source of truth)", () => {
   });
 
   it("does not cut over while MIGRATION_READY is false", () => {
-    const s = resolveMigrationMode(notReady, at("2026-12-20T00:00:00"));
+    const s = resolveMigrationMode(notReady, at("2026-12-17T00:00:00"));
     expect(s).toEqual({ mode: "ANNOUNCEMENT", reason: "cutover-waiting-for-ready", cutoverPending: true });
     expect(resolveMigrationMode(notReady, at("2027-02-01T00:00")).mode).toBe("ANNOUNCEMENT");
   });
@@ -105,8 +105,8 @@ describe("resolveMigrationMode (server time is the source of truth)", () => {
   });
 
   it("isNewHomeLive needs both READY and the cutover time", () => {
-    expect(isNewHomeLive(ready, at("2026-12-19T23:59:59"))).toBe(false);
-    expect(isNewHomeLive(ready, at("2026-12-20T00:00:00"))).toBe(true);
+    expect(isNewHomeLive(ready, at("2026-12-16T23:59:59"))).toBe(false);
+    expect(isNewHomeLive(ready, at("2026-12-17T00:00:00"))).toBe(true);
     expect(isNewHomeLive(notReady, at("2026-12-25T00:00:00"))).toBe(false);
   });
 });

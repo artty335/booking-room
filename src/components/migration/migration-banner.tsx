@@ -17,10 +17,16 @@ export async function MigrationBanner() {
     ? "ระบบจองห้องประชุมกำลังจะย้ายไปยัง Ritthiart เร็ว ๆ นี้ เนื่องจากโดเมนเดิมจะสิ้นสุดระยะเวลาการใช้งาน โดยบัญชีและข้อมูลการจองเดิมจะยังคงอยู่"
     : `ระบบจองห้องประชุมจะย้ายไปยัง Ritthiart ตั้งแต่วันที่ ${date} เป็นต้นไป เนื่องจากโดเมนเดิมจะสิ้นสุดระยะเวลาการใช้งาน โดยบัญชีและข้อมูลการจองเดิมจะยังคงอยู่`;
 
+  // The recap is the reason to make the move: it lives on the new home only.
+  const teaser = view.cutoverPending
+    ? "สรุปการจองห้องประชุมทั้งปีของคุณ รอดูได้ที่เว็บไซต์ใหม่"
+    : `สรุปการจองห้องประชุมทั้งปีของคุณ ดูได้ที่เว็บไซต์ใหม่ตั้งแต่วันที่ ${date}`;
+
   return (
     <MigrationBannerView
       title="แจ้งเปลี่ยนแปลงเว็บไซต์"
       message={message}
+      teaser={teaser}
       // The link appears only once the owner has approved the new home.
       linkHref={view.config.ready ? view.config.targetUrl : null}
       dismissKey={`rbk:migration-banner:${view.config.cutoverAt.toISOString()}`}

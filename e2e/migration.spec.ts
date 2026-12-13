@@ -36,7 +36,8 @@ test.describe("old domain — ANNOUNCEMENT banner", () => {
     const banner = page.getByTestId("migration-banner");
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("แจ้งเปลี่ยนแปลงเว็บไซต์");
-    await expect(banner).toContainText("ตั้งแต่วันที่ 20 ธันวาคม 2569");
+    await expect(banner).toContainText("ตั้งแต่วันที่ 17 ธันวาคม 2569");
+    await expect(page.getByTestId("migration-banner-teaser")).toContainText("2026 Meeting Wrapped");
     await expect(banner).toContainText("บัญชีและข้อมูลการจองเดิมจะยังคงอยู่");
     await expect(banner.getByRole("link", { name: "ไปยังเว็บไซต์ใหม่" })).toHaveCount(0);
     const bg = await banner.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -93,6 +94,7 @@ test.describe("old domain — MIGRATED (approved)", () => {
     await page.goto(`${LR}/`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("เราย้ายบ้านใหม่แล้ว!");
     await expect(page.getByTestId("moved-cta")).toHaveAttribute("href", TARGET);
+    await expect(page.getByTestId("moved-wrapped-cta")).toHaveAttribute("href", `${TARGET}/recap/2026/me`);
     await expect(page.getByText("ใช้งานด้วยบัญชีเดิมได้ตามปกติ")).toBeVisible();
     await expect(page.getByText("ข้อมูลและประวัติการจองเดิมยังคงอยู่")).toBeVisible();
     await expect(page.getByText("ไม่จำเป็นต้องสมัครสมาชิกใหม่")).toBeVisible();
