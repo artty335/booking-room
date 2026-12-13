@@ -30,7 +30,7 @@ E2E แยกตามไฟล์: migration 19 · booking 13 · security 12 ·
 
 ## ครอบคลุมอะไร
 
-**Unit — ตารางเวลาการย้าย:** ก่อน 16 ธ.ค., ตรงเวลาเริ่ม Banner, ระหว่างช่วงประกาศ, 1 วินาทีก่อน cutover, ตรงเวลา cutover, cutover ทั้งที่ยังไม่ READY, override, rollback ด้วย override, 1 วินาทีก่อน/ตรงเวลา 301, วันที่ที่ไม่มี offset อ่านเป็นเวลาไทย, ค่าที่ผิดรูปแบบ, การปิด preview บน production, การแมป deep link + query, hop เดียว, `appPath`, `safeNextPath`
+**Unit — ตารางเวลาการย้าย:** ก่อน 13 ธ.ค., ตรงเวลาเริ่ม Banner, ระหว่างช่วงประกาศ, 1 วินาทีก่อน cutover, ตรงเวลา cutover, cutover ทั้งที่ยังไม่ READY, override, rollback ด้วย override, 1 วินาทีก่อน/ตรงเวลา 301, วันที่ที่ไม่มี offset อ่านเป็นเวลาไทย, ค่าที่ผิดรูปแบบ, การปิด preview บน production, การแมป deep link + query, hop เดียว, `appPath`, `safeNextPath`
 
 **Unit — analytics:** ดู `WRAPPED-ANALYTICS.md` (23 ข้อ)
 

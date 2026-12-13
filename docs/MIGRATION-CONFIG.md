@@ -7,8 +7,8 @@
 | ตัวแปร | ค่าเริ่มต้น | ใช้ที่ | ความหมาย |
 |---|---|---|---|
 | `BOOKING_BASE_PATH` | ว่าง | ทั้งคู่ | ว่าง = build โดเมนเดิม · `/booking` = build ritthiart.com · **ต้องมีทั้งตอน build และตอนรัน** (บน Vercel ตั้งครั้งเดียวก็ครอบทั้งสองช่วง) |
-| `MIGRATION_ANNOUNCEMENT_AT` | `2026-12-16T00:00:00+07:00` | ทั้งคู่ | เริ่มแสดง Banner |
-| `MIGRATION_CUTOVER_AT` | `2026-12-20T00:00:00+07:00` | ทั้งคู่ | เวลาย้ายระบบ |
+| `MIGRATION_ANNOUNCEMENT_AT` | `2026-12-13T00:00:00+07:00` | ทั้งคู่ | เริ่มแสดง Banner |
+| `MIGRATION_CUTOVER_AT` | `2026-12-17T00:00:00+07:00` | ทั้งคู่ | เวลาย้ายระบบ |
 | `MIGRATION_REDIRECT_AT` | `2027-01-03T00:00:00+07:00` | ทั้งคู่ | เริ่ม 301 |
 | `MIGRATION_TARGET_URL` | `https://ritthiart.com/booking` | ทั้งคู่ | ปลายทาง ต้องเป็น https · ใช้ทำ canonical, sitemap, OG ด้วย |
 | `MIGRATION_READY` | `false` | ทั้งคู่ | **เฉพาะคำว่า `true` เท่านั้น** ที่เปิด cutover/Wrapped/Promo · ค่าอื่น (`1`, `yes`, พิมพ์ผิด) = ไม่เปิด |
@@ -38,7 +38,7 @@
 
 - `/<base>/migration-status` — เวลา server, โหมดตามตาราง, โหมดที่เบราว์เซอร์นี้เห็น, ค่า READY/override และปุ่ม preview (cookie 1 ชั่วโมง เฉพาะเบราว์เซอร์นั้น)
 - production: เข้าได้เฉพาะ session ADMIN (คนอื่นได้ 404) · staging/dev: ตั้ง `MIGRATION_PREVIEW_ENABLED=true`
-- dev: `MIGRATION_PREVIEW_NOW=2026-12-20T00:00 npm run dev` เพื่อดูวันไหนก็ได้
+- dev: `MIGRATION_PREVIEW_NOW=2026-12-17T00:00 npm run dev` เพื่อดูวันไหนก็ได้
 
 ## Cache
 

@@ -24,11 +24,13 @@ function readHidden(key: string): boolean {
 export function MigrationBannerView({
   title,
   message,
+  teaser,
   linkHref,
   dismissKey,
 }: {
   title: string;
   message: string;
+  teaser?: string;
   linkHref: string | null;
   dismissKey: string;
 }) {
@@ -82,6 +84,14 @@ export function MigrationBannerView({
                 </>
               )}
             </Typography>
+            {teaser && (
+              <Typography sx={{ fontSize: 13.5, lineHeight: 1.6, color: "#2C3A2A", mt: 0.5 }} data-testid="migration-banner-teaser">
+                <Box component="span" sx={{ fontWeight: 700, color: "#3B7025" }}>
+                  ใหม่ · 2026 Meeting Wrapped
+                </Box>{" "}
+                {teaser}
+              </Typography>
+            )}
           </Box>
           <IconButton
             size="small"

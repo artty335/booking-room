@@ -1,14 +1,14 @@
 # STATUS — Meeting Booking Migration & 2026 Wrapped
 
-อัปเดต 13 ธ.ค. 2569 (รอบเกลาสุดท้าย) · branch `feat/ritthiart-migration` · commit ในเครื่องเท่านั้น
-**ไม่มีการ push, merge, deploy, แก้ข้อมูล production หรือเปิด `MIGRATION_READY`**
+อัปเดต 13 ธ.ค. 2569 · **deploy production แล้ว** (booking.kyuli.com) ตามคำสั่งเจ้าของ · ยังไม่มีการแก้ข้อมูล production หรือเปิด `MIGRATION_READY`
+**ตารางใหม่ (เจ้าของสั่ง 13 ธ.ค.): Banner เริ่ม 13 ธ.ค. · ย้ายระบบ 17 ธ.ค. 00:00 · 301 วันที่ 3 ม.ค. 2570**
 
 ## สถานะรวม: **GO WITH LIMITATIONS**
 
 | ส่วน | สถานะ | เหตุผล |
 |---|---|---|
-| Phase 1 Banner (16 ธ.ค.) | **GO** เมื่อได้รับอนุมัติให้ merge | ทำงานเองตามเวลา server · ไม่ต้องตั้ง env เพิ่ม · URL, LINE callback และ cookie บนโดเมนเดิมไม่เปลี่ยน (มี E2E ยืนยัน) |
-| Phase 2 Cutover (20 ธ.ค.) | **รอเจ้าของ** | โค้ดพร้อม · ต้องสร้าง Vercel project B, เพิ่ม LINE callback, deploy Worker และ**ตรวจตัวเลขกับฐานข้อมูลจริง** (`VERIFICATION-CHECKLISTS.md` A) |
+| Phase 1 Banner (13 ธ.ค.) | **GO** เมื่อได้รับอนุมัติให้ merge | ทำงานเองตามเวลา server · ไม่ต้องตั้ง env เพิ่ม · URL, LINE callback และ cookie บนโดเมนเดิมไม่เปลี่ยน (มี E2E ยืนยัน) |
+| Phase 2 Cutover (17 ธ.ค.) | **รอเจ้าของ** | โค้ดพร้อม · ต้องสร้าง Vercel project B, เพิ่ม LINE callback, deploy Worker และ**ตรวจตัวเลขกับฐานข้อมูลจริง** (`VERIFICATION-CHECKLISTS.md` A) |
 | Phase 3 301 (3 ม.ค.) | **GO** หลัง Phase 2 | อัตโนมัติ, hop เดียว |
 | SEO landing | **GO** | — |
 | 2026 Wrapped | **GO WITH LIMITATIONS** | เหลือ 2 อย่าง: ตรวจกับข้อมูลจริง และตรวจบนมือถือจริง (`VERIFICATION-CHECKLISTS.md` B) |
@@ -62,10 +62,10 @@
 7. ต่ออายุ kyuli.com หลัง 2027-03-23 ไหม
 8. แก้ robots/sitemap/ลิงก์ใน repo whoami
 
-## Checklist ก่อน 20 ธ.ค. 2569
+## Checklist ก่อน 17 ธ.ค. 2569
 
-- [ ] merge + ลองระบบเดิมบน booking.kyuli.com ด้วยบัญชีจริง (ภายใน 15 ธ.ค.)
-- [ ] Neon snapshot `pre-ritthiart-2026-12-19` · `SHOW timezone;` = GMT/UTC
+- [x] merge + deploy (13 ธ.ค.) — [ ] ลองระบบเดิมบน booking.kyuli.com ด้วยบัญชีจริง (login / จอง / ยกเลิก)
+- [ ] Neon snapshot `pre-ritthiart-2026-12-16` · `SHOW timezone;` = GMT/UTC
 - [ ] Vercel project B + env (`BOOKING_BASE_PATH=/booking`, `AUTH_URL`, `PROXY_SHARED_SECRET`, ค่าเดิม) · `REMINDERS_CRON_ENABLED=false` ใน project ที่ไม่ใช้
 - [ ] LINE callback ใหม่ · deploy Worker + secret
 - [ ] **login ด้วย LINE จนครบวงบน ritthiart.com/booking** แล้วจอง/ยกเลิก ได้ข้อความ LINE
