@@ -1,5 +1,11 @@
 # ระบบจองห้องประชุม 205
 
+> **ย้ายไป ritthiart.com/booking + 2026 Meeting Wrapped** — เริ่มอ่านที่ [`docs/STATUS.md`](docs/STATUS.md)
+> แล้วต่อด้วย [`docs/DEPLOYMENT-GUIDE.md`](docs/DEPLOYMENT-GUIDE.md) · build ได้ 2 แบบจาก repo เดียว:
+> `BOOKING_BASE_PATH` ว่าง = โดเมนเดิม, `BOOKING_BASE_PATH=/booking` = ritthiart.com/booking (ต้องตั้งทั้งตอน build และตอนรัน)
+>
+> ทดสอบ: `npm test` (unit) · `npm run e2e:build && npm run e2e` (Playwright, ต้องมี Postgres ในเครื่อง + ฐาน `booking_room_e2e` ที่ timezone = UTC)
+
 Next.js app สำหรับจองห้องประชุม 205 ห้องเดียว, login ด้วย LINE Login, กันเวลาจองซ้ำที่ระดับฐานข้อมูล, และแจ้งเตือนผ่าน LINE Messaging API
 
 ## Stack

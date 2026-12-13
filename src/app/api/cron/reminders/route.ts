@@ -11,8 +11,16 @@ import { TIMEZONE } from "@/lib/booking-rules";
 // actually achievable without a paid plan or a separate queue.
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  // An unset CRON_SECRET must not turn into "Bearer undefined" being accepted.
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  // Both Vercel projects ship the same vercel.json. Set
+  // REMINDERS_CRON_ENABLED=false on the one that should stay quiet; even
+  // without it, the per-booking claim below makes a double send impossible.
+  if (process.env.REMINDERS_CRON_ENABLED === "false") {
+    return NextResponse.json({ remindersSent: 0, skipped: "disabled on this deployment" });
   }
 
   const todayStart = dayjs().tz(TIMEZONE).startOf("day").toDate();
@@ -27,13 +35,19 @@ export async function GET(request: NextRequest) {
     include: { user: { select: { lineUserId: true } } },
   });
 
+  // Claim each reminder before sending it. Two deployments (the old domain
+  // and ritthiart.com/booking) share this database and both have the cron,
+  // so the conditional update makes sure only one of them sends it.
+  let sent = 0;
   for (const booking of bookings) {
-    await notifyBookingReminder(booking);
-    await prisma.booking.update({
-      where: { id: booking.id },
+    const claim = await prisma.booking.updateMany({
+      where: { id: booking.id, reminderSentAt: null, status: "CONFIRMED" },
       data: { reminderSentAt: new Date() },
     });
+    if (claim.count !== 1) continue;
+    await notifyBookingReminder(booking);
+    sent += 1;
   }
 
-  return NextResponse.json({ remindersSent: bookings.length });
+  return NextResponse.json({ remindersSent: sent });
 }

@@ -5,6 +5,7 @@ import { createBookingSchema } from "@/lib/schemas";
 import { isBookingOverlapError, validateBookingWindow } from "@/lib/booking-rules";
 import { notifyBookingCancelled } from "@/lib/line";
 import { notifyStaffBookingCancelled } from "@/lib/mail";
+import { toPublicBooking } from "@/lib/booking-response";
 
 const OVERLAP_MESSAGE = "ช่วงเวลานี้ถูกจองแล้ว กรุณาเลือกเวลาอื่น";
 
@@ -26,7 +27,7 @@ export async function PATCH(
     return NextResponse.json({ error: "ไม่มีสิทธิ์แก้ไขการจองนี้" }, { status: 403 });
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
   const parsed = createBookingSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -61,7 +62,7 @@ export async function PATCH(
       data: { title: parsed.data.title, startTime, endTime },
       include: { user: { select: { id: true, displayName: true } } },
     });
-    return NextResponse.json(booking);
+    return NextResponse.json(toPublicBooking(booking));
   } catch (err) {
     if (isBookingOverlapError(err)) {
       return NextResponse.json({ error: OVERLAP_MESSAGE }, { status: 409 });
@@ -101,5 +102,5 @@ export async function DELETE(
   await notifyBookingCancelled(booking);
   await notifyStaffBookingCancelled(booking);
 
-  return NextResponse.json(booking);
+  return NextResponse.json(toPublicBooking(booking));
 }
